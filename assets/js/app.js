@@ -14,6 +14,7 @@ function runKDrive() {
   const canEmbedLessons = ["http:", "https:"].includes(location.protocol);
   const paths = {
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    clipboard: '<path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="m7.5 11 1 1 2-2m2.5 1h3.5m-9 5 1 1 2-2m2.5 1h3.5"/>',
     book: '<path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 1 1 0-4h14M8 7h8m-8 4h6"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     rotate: '<path d="M3 12a9 9 0 1 0 2.7-6.4L3 8m0-5v5h5m4 0v4l3 2"/>',
@@ -106,7 +107,7 @@ function runKDrive() {
     const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
     const brand = `<a class="brand" href="#home">
       <img src="assets/images/favicon.svg" alt="" width="44" height="44">
-      <span class="brand-name"><span lang="en">Road Nuri</span><strong class="brand-hangul" lang="ko">누리</strong><small>${t("theory")}</small></span>
+      <span class="brand-name"><span lang="en">Road Nuri</span><strong class="brand-hangul" lang="ko">누리</strong>${isHome ? "" : `<small>${t("theory")}</small>`}</span>
     </a>`;
     app.innerHTML = `
       <div class="shell ${isHome ? "home-shell" : ""}">
@@ -143,28 +144,40 @@ function runKDrive() {
   }
 
   function homePage() {
+    const title = t("homeTitle");
+    const accent = t("homeTitleAccent");
     return `
-      <header class="home-intro">
-        <h1 tabindex="-1">${t("homeTitle")}</h1>
-        <p>${t("homeIntro")}</p>
-      </header>
-      <div class="home-options grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
-        <a class="entry-card flex min-w-0 flex-col items-start" href="#practice">
-          <span class="entry-card-top flex w-full items-center justify-between gap-2"><span class="tile">${icon("book")}</span><span class="question-count">${ids.length} ${t("questionsUnit")}</span></span>
-          <h2>${t("examPractice")}</h2>
-          <p>${t("examPracticeCopy")}</p>
-          <span class="entry-tags"><span lang="en">English</span><span lang="ko">한국어 <span lang="en">(Korean)</span></span><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span></span>
-          <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
-        </a>
-        <a class="entry-card course-entry flex min-w-0 flex-col items-start" href="#course">
-          <span class="entry-card-top flex w-full items-center justify-between gap-2"><span class="tile course-tile">${icon("video")}</span><span class="free-label">${t("free")}</span></span>
-          <h2>${t("course")}</h2>
-          <p>${t("courseIntro")}</p>
-          <span class="entry-tags"><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span><span>${lessons.length} ${t("videoLessons")}</span></span>
-          <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
-        </a>
+      <div class="home-study grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-x-0 md:gap-y-6">
+        <header class="home-intro flex flex-col justify-center">
+          <h1 tabindex="-1">${escapeHtml(title).replace(escapeHtml(accent), `<span>${escapeHtml(accent)}</span>`)}</h1>
+          <p>${t("homeIntro")}</p>
+        </header>
+        <div class="home-photo order-last md:order-none">
+          <img src="assets/images/seoul-boulevard.webp" alt="" width="1536" height="768" fetchpriority="high">
+        </div>
+        <div class="home-options grid grid-cols-1 gap-3 md:col-span-2 md:grid-cols-2 md:gap-4">
+          <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#practice">
+            <span class="tile">${icon("clipboard")}</span>
+            <div class="entry-content flex min-w-0 flex-col">
+              <h2>${t("examPractice")}</h2>
+              <p>${ids.length} ${t("questionsUnit")} · ${t("timedMocks")}</p>
+              <p class="entry-languages">${t("practiceLanguages")}</p>
+              <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
+            </div>
+          </a>
+          <a class="entry-card course-entry grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#course">
+            <span class="tile course-tile">${icon("video")}</span>
+            <div class="entry-content flex min-w-0 flex-col">
+              <div class="entry-heading flex flex-wrap items-center justify-between gap-x-2">
+                <h2>${t("course")}</h2>
+                <span class="free-label">${t("free")}</span>
+              </div>
+              <p>${t("videoLessonsInSinhala").replace("{count}", lessons.length)}</p>
+              <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
+            </div>
+          </a>
+        </div>
       </div>
-      <div class="home-photo mt-5 sm:mt-7" aria-hidden="true"></div>
       ${homeCredits()}`;
   }
 
@@ -185,12 +198,11 @@ function runKDrive() {
           </ul>
         </section>
         <section class="developer-credit" aria-labelledby="developer-heading">
-          <div>
-            <h2 id="developer-heading">${t("developedBy")}</h2>
-            <p lang="en">Vector Labs AI</p>
-            ${external("visitDeveloper", developerSite, "developer-link")}
-          </div>
-          <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
+          <h2 id="developer-heading">${t("developedBy")}</h2>
+          <a class="developer-link" href="${developerSite}" target="_blank" rel="noopener noreferrer">
+            <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
+            <span lang="en">Vector Labs AI</span><span aria-hidden="true">↗</span>
+          </a>
         </section>
       </div>`;
   }
