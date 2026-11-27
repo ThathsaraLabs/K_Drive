@@ -6,8 +6,17 @@ function runKDrive() {
   const examGuide = "https://www.safedriving.or.kr/enGuide/selectEnGuide05.do?language=en";
   const procedure = "https://www.safedriving.or.kr/enGuide/selectEnGuide01.do?menuCd=MN-EN-1110";
   const developerSite = "https://vector-labs-ai.vercel.app/";
-  const bank = new Map(questions.map(question => [question.num, question]));
-  const ids = [...bank.keys()];
+  const officialBank = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardEngList.do?menuCd=MN-PO-1152";
+  const videoBoard = "https://www.safedriving.or.kr/subExamBoard/";
+  const videoPosts = {
+    966: 1301, 967: 1302, 968: 1303, 969: 563, 970: 1304, 971: 1305, 972: 564,
+    973: 1526, 974: 1527, 975: 1528, 976: 1529, 977: 1530, 978: 1706, 979: 1306,
+    980: 1307, 981: 1786, 982: 1787, 983: 1788, 984: 1789, 985: 1790, 986: 1710,
+    987: 1308, 988: 1791, 989: 1707, 990: 1792, 991: 1309, 992: 566, 993: 1708,
+    994: 1310, 995: 392, 996: 1793, 997: 1709, 999: 567, 1000: 1711
+  };
+  const bank = new Map([...questions, ...koroadQuestions].map(question => [question.num, question]));
+  const bankPageSize = 40;
   const languages = { en: ["english", 0], si: ["sinhala", 1], ko: ["korean", 2] };
   const routes = { dashboard: "home", practice: "book", course: "video", mock: "clock", mistakes: "rotate", progress: "chart", guide: "guide" };
   const lessons = ["PvQ866pbOec", "5zY6liPHBc4", "W5zNg-1LLR0", "C7rL5nDj66c", "2RM_h1EdYBE"];
@@ -35,6 +44,7 @@ function runKDrive() {
   let state = readState();
   let filter = "all";
   let query = "";
+  let bankPage = 0;
   let mockClass = state.licence;
 
   function readState() {
@@ -160,7 +170,7 @@ function runKDrive() {
             <span class="tile">${icon("clipboard")}</span>
             <div class="entry-content flex min-w-0 flex-col">
               <h2>${t("examPractice")}</h2>
-              <p>${ids.length} ${t("questionsUnit")} · ${t("timedMocks")}</p>
+              <p>${availableIds().length.toLocaleString(state.lang)} ${t("questionsUnit")} · ${t("timedMocks")}</p>
               <p class="entry-languages">${t("practiceLanguages")}</p>
               <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
             </div>
@@ -239,6 +249,10 @@ function runKDrive() {
     const id = lessons[number - 1];
     const complete = state.completedLessons.includes(id);
     const watchUrl = `https://www.youtube.com/watch?v=${id}`;
+    const thumbnail = `<span class="lesson-thumbnail-copy" lang="en">
+      <span class="lesson-thumbnail-brand">Road Nuri</span>
+      <strong>Lesson ${String(number).padStart(2, "0")}</strong>
+    </span>`;
     if (state.courseLesson !== number) {
       state.courseLesson = number;
       save();
@@ -248,21 +262,20 @@ function runKDrive() {
         <div><div class="course-labels"><span class="free-label">${t("free")}</span><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span></div>
         <h1 tabindex="-1">${t("course")}</h1><p>${t("courseIntro")}</p></div>
       </header>
-      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)]">
+      <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)]">
         <section class="panel lesson-panel" aria-labelledby="lesson-title">
           <div class="lesson-header">
             <div><p class="lesson-counter">${t("lesson")} ${number} / ${lessons.length}</p><h2 id="lesson-title">${lessonTitle(number)}</h2></div>
             <a class="btn" href="${watchUrl}" target="_blank" rel="noopener noreferrer">${t("watchYoutube")} ↗</a>
           </div>
           <div class="lesson-player" id="lesson-player">
-            ${canEmbedLessons ? `<button class="lesson-play" type="button" data-action="play-lesson" data-value="${number}">
-              <span>${icon("play")}</span>${t("playLesson")}
-            </button>` : `<div class="lesson-play lesson-fallback">
-              <span>${icon("play")}</span>
-              <a class="btn primary" href="${watchUrl}" target="_blank" rel="noopener">${t("watchYoutube")} ↗</a>
-              <p>${t("localVideoHint")}</p>
-            </div>`}
+            ${canEmbedLessons ? `<button class="lesson-play" type="button" data-action="play-lesson" data-value="${number}" aria-label="${t("playLesson")}: ${lessonTitle(number)}">
+              ${thumbnail}<span class="lesson-play-icon">${icon("play")}</span>
+            </button>` : `<a class="lesson-play" href="${watchUrl}" target="_blank" rel="noopener" aria-label="${t("watchYoutube")}: ${lessonTitle(number)}">
+              ${thumbnail}<span class="lesson-play-icon">${icon("play")}</span>
+            </a>`}
           </div>
+          ${canEmbedLessons ? "" : `<p class="lesson-local-hint">${t("localVideoHint")}</p>`}
           <div class="lesson-controls">
             <button class="btn completion-btn" type="button" data-action="complete-lesson" data-value="${number}" aria-pressed="${complete}">${icon("check")}<span>${t(complete ? "completed" : "markComplete")}</span></button>
             <div class="actions lesson-navigation">
@@ -287,12 +300,12 @@ function runKDrive() {
   }
 
   function missedIds() {
-    return ids.filter(id => state.stats[id]?.lastCorrect === false);
+    return [...bank.keys()].filter(id => state.stats[id]?.lastCorrect === false);
   }
 
   function statsGrid() {
     const { unique, accuracy } = totals();
-    const stats = [["book", "", ids.length, "bank"], ["check", "teal", unique, "attempted"], ["target", "violet", accuracy, "accuracy"], ["rotate", "amber", missedIds().length, "review"]];
+    const stats = [["book", "", availableIds().length.toLocaleString(state.lang), "bank"], ["check", "teal", unique, "attempted"], ["target", "violet", accuracy, "accuracy"], ["rotate", "amber", missedIds().length, "review"]];
     return `<div class="stats">${stats.map(([symbol, color, count, label]) => `<div class="stat"><span class="tile ${color}">${icon(symbol)}</span><div><strong>${count}</strong><small>${t(label)}</small></div></div>`).join("")}</div>`;
   }
 
@@ -322,7 +335,21 @@ function runKDrive() {
   }
 
   function questionText(id) {
-    return bank.get(id)[languages[state.lang][0]];
+    const question = bank.get(id);
+    return question[languages[state.lang][0]] || question.english;
+  }
+
+  function availableIds() {
+    const source = state.lang === "si" ? questions : koroadQuestions;
+    return source.filter(question => question[languages[state.lang][0]]).map(question => question.num);
+  }
+
+  function displayNumber(id) {
+    return bank.get(id).sourceNum || id;
+  }
+
+  function savedIds() {
+    return [...new Set(state.bookmarks)].filter(id => bank.has(id));
   }
 
   function bookmark(id) {
@@ -331,30 +358,44 @@ function runKDrive() {
 
   function listHtml(list, empty = "noMatch") {
     if (!list.length) return `<p class="notice">${t(empty)}</p>`;
-    return `<ul class="bank-list">${list.map(id => `<li><button class="bank-question" type="button" data-action="single" data-value="${id}"><span class="num">#${id}</span><span>${escapeHtml(questionText(id).stem)}</span></button>${bookmark(id)}</li>`).join("")}</ul>`;
+    return `<ul class="bank-list">${list.map(id => `<li><button class="bank-question" type="button" data-action="single" data-value="${id}"><span class="num">#${displayNumber(id)}</span><span>${escapeHtml(questionText(id).stem)}</span></button>${bookmark(id)}</li>`).join("")}</ul>`;
   }
 
   function visibleIds() {
-    const source = filter === "saved" ? ids.filter(id => state.bookmarks.includes(id)) : ids;
+    const source = filter === "saved" ? savedIds() : availableIds();
     const term = query.trim().toLowerCase();
     return term ? source.filter(id => {
-      if (String(id) === term.replace(/^#/, "")) return true;
+      if (String(displayNumber(id)) === term.replace(/^#/, "")) return true;
       const question = bank.get(id);
-      return Object.values(languages).some(([key]) => question[key].stem.toLowerCase().includes(term));
+      return Object.values(languages).some(([key]) => question[key]?.stem.toLowerCase().includes(term));
     }) : source;
+  }
+
+  function bankResults() {
+    const matches = visibleIds();
+    const pages = Math.max(1, Math.ceil(matches.length / bankPageSize));
+    bankPage = Math.min(Math.max(bankPage, 0), pages - 1);
+    const start = bankPage * bankPageSize;
+    return `${listHtml(matches.slice(start, start + bankPageSize))}
+      ${pages === 1 ? "" : `<div class="session-controls bank-pagination">
+        ${button("previous", "bank-page", { value: bankPage - 1, disabled: bankPage === 0 })}
+        <span class="pill">${bankPage + 1} / ${pages}</span>
+        ${button("next", "bank-page", { value: bankPage + 1, disabled: bankPage + 1 >= pages })}
+      </div>`}`;
   }
 
   function questionBank() {
     return `${heading("bank", "", `<div class="actions">${button("fullPractice", "full")}${button("start", "quick", { style: "primary", symbol: "play" })}</div>`)}
+      <p class="section-copy">${t(state.lang === "si" ? "sinhalaBankNote" : "sourceNote")} ${external("officialBank", officialBank, "text-link")}</p>
       <div class="filters">
         <input class="search" id="search" type="search" value="${escapeHtml(query)}" placeholder="${t("search")}" aria-label="${t("search")}">
         ${["all", "saved"].map(key => `<button type="button" class="btn bank-filter" aria-pressed="${filter === key}" data-action="filter" data-value="${key}">${t(key)}</button>`).join("")}
-      </div><div id="bank-list">${listHtml(visibleIds())}</div>`;
+      </div><div id="bank-list">${bankResults()}</div>`;
   }
 
   function mistakeReview() {
     const missed = missedIds();
-    const saved = ids.filter(id => state.bookmarks.includes(id));
+    const saved = savedIds();
     return `${heading("mistakes", "reviewCopy")}
       <section class="panel"><h2>${t("mistakes")} · ${missed.length}</h2>
         ${missed.length ? `<div class="actions">${button("retry", "retry", { style: "primary", symbol: "rotate" })}</div>` : ""}${listHtml(missed, "noReview")}
@@ -382,7 +423,7 @@ function runKDrive() {
       </section>
       <section class="panel"><h2>${t("practice")}</h2>
         <div class="guide-links">
-          ${external("officialBank", "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardEngList.do?menuCd=MN-PO-1152", "btn primary")}
+          ${external("officialBank", officialBank, "btn primary")}
           ${external("papers", "https://sites.google.com/view/indunilkorea/dl", "btn")}
           ${link("course", "course", "", "video")}
         </div>
@@ -411,16 +452,54 @@ function runKDrive() {
     if (state.session && !window.confirm(t("replace"))) return;
     state.licence = licence;
     state.session = {
-      mode, licence, ids: list, position: 0, answers: {}, checked: {},
+      mode, licence, ids: [...new Set(list)], position: 0, answers: {}, checked: {},
       deadline: mode === "mock" ? Date.now() + 40 * 60_000 : null
     };
     save();
     go("session");
   }
 
+  function answerKeys(id) {
+    const question = bank.get(id);
+    return question.answers || [question.answer];
+  }
+
+  function selection(value) {
+    return Array.isArray(value) ? value : Number.isInteger(value) ? [value] : [];
+  }
+
+  function isCorrect(id, value) {
+    const selected = selection(value);
+    const expected = answerKeys(id);
+    return selected.length === expected.length && expected.every(choice => selected.includes(choice));
+  }
+
+  function hasAnswer(session, id) {
+    return selection(session.answers[id]).length === answerKeys(id).length;
+  }
+
+  function choiceText(choices, indices) {
+    return indices.map(index => escapeHtml(choices[index])).join(" · ");
+  }
+
+  function questionMedia(id) {
+    const question = bank.get(id);
+    if (question.image) {
+      const context = questionText(id).context || [];
+      return `<figure class="question-figure">
+        <img class="question-media" src="${question.image}" alt="${t("question")} ${question.sourceNum} · KoROAD" loading="lazy">
+        ${context.length ? `<figcaption>${context.map(escapeHtml).join(" · ")}</figcaption>` : ""}
+      </figure>`;
+    }
+    if (!question.video) return "";
+    const post = videoPosts[question.sourceNum];
+    const page = post ? `selectSubExamBoardMovie.do?bbscttSn=${post}&menuCd=MN-PO-1153` : "selectSubExamBoardMovieList.do?menuCd=MN-PO-1153";
+    return `<div class="notice">${t("videoQuestion")} ${question.sourceNum} · ${external(post ? "officialVideo" : "officialVideos", videoBoard + page, "text-link")}</div>`;
+  }
+
   function record(id, answer) {
     const previous = state.stats[id] || { attempts: 0, correct: 0 };
-    const matched = answer === bank.get(id).answer;
+    const matched = isCorrect(id, answer);
     state.stats[id] = { attempts: previous.attempts + 1, correct: previous.correct + Number(matched), lastCorrect: matched };
   }
 
@@ -430,13 +509,15 @@ function runKDrive() {
     const isMock = session.mode === "mock";
     const id = session.ids[session.position];
     const { stem, choices } = questionText(id);
-    const selected = session.answers[id];
+    const selected = selection(session.answers[id]);
     const checked = session.checked[id];
-    const answer = bank.get(id).answer;
+    const answer = answerKeys(id);
     const korean = state.lang !== "ko" && state.bilingual ? bank.get(id).korean : null;
-    const count = Object.keys(session.answers).length;
+    const count = session.ids.filter(questionId => hasAnswer(session, questionId)).length;
     const total = session.ids.length;
     const last = session.position === total - 1;
+    const start = Math.floor(session.position / bankPageSize) * bankPageSize;
+    const correct = isCorrect(id, selected);
     return `${heading(session.mode, "", button(isMock ? "submit" : "finish", "finish", { style: "secondary" }))}
       <div class="session-layout">
         <section class="panel">
@@ -445,26 +526,33 @@ function runKDrive() {
           </div>
           <progress class="progress" value="${count}" max="${total}" aria-label="${t("answered")}"></progress>
           <h2 class="question" tabindex="-1">${escapeHtml(stem)}${korean ? `<span class="question-ko" lang="ko"><br>${escapeHtml(korean.stem)}</span>` : ""}</h2>
+          ${questionMedia(id)}
+          ${answer.length > 1 ? `<p class="section-copy">${t("selectAnswers").replace("{count}", answer.length)}</p>` : ""}
           ${state.lang === "ko" ? "" : `<label class="section-copy"><input id="bilingual" type="checkbox" ${korean ? "checked" : ""}> ${t("secondary")}</label>`}
           <div class="options">
-            ${choices.map((choice, index) => `<button type="button" class="option ${checked ? index === answer ? "correct" : index === selected ? "wrong" : "" : ""}" data-action="answer" data-value="${index}" aria-pressed="${selected === index}" ${checked ? "disabled" : ""}>
+            ${choices.map((choice, index) => `<button type="button" class="option ${checked ? answer.includes(index) ? "correct" : selected.includes(index) ? "wrong" : "" : ""}" data-action="answer" data-value="${index}" aria-pressed="${selected.includes(index)}" ${checked ? "disabled" : ""}>
               <span class="option-key">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(choice)}${korean ? `<br><span lang="ko">${escapeHtml(korean.choices[index])}</span>` : ""}</span>
             </button>`).join("")}
           </div>
-          ${checked ? `<div class="feedback ${answer === selected ? "" : "wrong"}" tabindex="-1" role="status"><strong>${t(answer === selected ? "correct" : "incorrect")}</strong> · ${t("answer")} — ${escapeHtml(choices[answer])}</div>` : ""}
+          ${checked ? `<div class="feedback ${correct ? "" : "wrong"}" tabindex="-1" role="status"><strong>${t(correct ? "correct" : "incorrect")}</strong> · ${t("answer")} — ${choiceText(choices, answer)}</div>` : ""}
           <div class="session-controls">
             ${button("previous", "jump", { value: session.position - 1, disabled: !session.position })}
             <div class="actions">
-              ${!isMock && !checked ? button("check", "check", { style: "primary", disabled: selected === undefined }) : ""}
+              ${!isMock && !checked ? button("check", "check", { style: "primary", disabled: selected.length !== answer.length }) : ""}
               ${last ? button(isMock ? "submit" : "finish", "finish", { style: !isMock && !checked ? "" : "primary" }) : button("next", "jump", { value: session.position + 1, symbol: "arrow" })}
             </div>
           </div>
         </section>
         <aside class="panel navigator"><h2>${t("answered")} · ${count}/${total}</h2>
-          <div class="question-grid">${session.ids.map((questionId, index) => {
-            const answered = Object.hasOwn(session.answers, questionId);
+          <div class="question-grid">${session.ids.slice(start, start + bankPageSize).map((questionId, offset) => {
+            const index = start + offset;
+            const answered = hasAnswer(session, questionId);
             return `<button type="button" class="${answered ? "done" : ""}" data-action="jump" data-value="${index}" ${index === session.position ? 'aria-current="true"' : ""} aria-label="${t("question")} ${index + 1}, ${t(answered ? "answered" : "unanswered")}">${index + 1}</button>`;
           }).join("")}</div>
+          ${total <= bankPageSize ? "" : `<div class="actions bank-pagination">
+            ${button("previous", "jump", { value: start - bankPageSize, disabled: start === 0 })}
+            ${button("next", "jump", { value: start + bankPageSize, disabled: start + bankPageSize >= total })}
+          </div>`}
         </aside>
       </div>`;
   }
@@ -472,14 +560,14 @@ function runKDrive() {
   function finish(expired = false) {
     const session = state.session;
     if (!session) return;
-    const answered = Object.keys(session.answers).length;
+    const answered = session.ids.filter(id => hasAnswer(session, id)).length;
     if (!expired && answered < session.ids.length && !window.confirm(t("submitConfirm"))) return;
     let correct = 0;
     for (const id of session.ids) {
-      if (!Object.hasOwn(session.answers, id)) continue;
+      if (!hasAnswer(session, id)) continue;
       const answer = session.answers[id];
       if (!session.checked[id]) record(id, answer);
-      if (answer === bank.get(id).answer) correct++;
+      if (isCorrect(id, answer)) correct++;
     }
     const date = Date.now();
     state.history.unshift({ ...session, date, correct, expired });
@@ -496,7 +584,7 @@ function runKDrive() {
     if (!item) return `${heading("results")}<p class="notice">${t("noHistory")}</p>${link("practice", "practice")}`;
     const percent = (100 * item.correct) / item.ids.length;
     const pass = item.licence === 1 ? percent >= 70 : percent >= 60;
-    const missed = item.ids.filter(id => item.answers[id] !== bank.get(id).answer);
+    const missed = item.ids.filter(id => !isCorrect(id, item.answers[id]));
     return `${heading("results", "", link("dashboard", "dashboard"))}
       ${item.expired ? `<div class="notice" role="status">${t("expired")}</div>` : ""}
       <section class="panel">
@@ -508,10 +596,10 @@ function runKDrive() {
       <section class="panel"><h2>${t("review")}</h2>
         ${item.ids.map(id => {
           const { stem, choices } = questionText(id);
-          const choice = item.answers[id];
-          const answer = bank.get(id).answer;
-          return `<details class="result-row"><summary>#${id} · ${escapeHtml(stem)} <span class="pill">${t(choice === undefined ? "unanswered" : choice === answer ? "correct" : "incorrect")}</span></summary>
-            ${choice === undefined ? "" : `<p>${t("yourAnswer")} — ${escapeHtml(choices[choice])}</p>`}<p>${t("answer")} — ${escapeHtml(choices[answer])}</p></details>`;
+          const choice = selection(item.answers[id]);
+          const status = !hasAnswer(item, id) ? "unanswered" : isCorrect(id, choice) ? "correct" : "incorrect";
+          return `<details class="result-row"><summary>#${displayNumber(id)} · ${escapeHtml(stem)} <span class="pill">${t(status)}</span></summary>
+            ${questionMedia(id)}${choice.length ? `<p>${t("yourAnswer")} — ${choiceText(choices, choice)}</p>` : ""}<p>${t("answer")} — ${choiceText(choices, answerKeys(id))}</p></details>`;
         }).join("")}
       </section>`;
   }
@@ -568,10 +656,10 @@ function runKDrive() {
         return;
       }
       case "quick":
-        startSession("quick", shuffled(ids).slice(0, 10));
+        startSession("quick", shuffled(availableIds()).slice(0, 10));
         return;
       case "full":
-        startSession("practice", ids);
+        startSession("practice", availableIds());
         return;
       case "single":
         startSession("practice", [number]);
@@ -580,17 +668,23 @@ function runKDrive() {
         startSession("mistakes", missedIds());
         return;
       case "saved":
-        startSession("saved", ids.filter(item => state.bookmarks.includes(item)));
+        startSession("saved", savedIds());
         return;
       case "retry-result": {
         const item = state.history.find(result => result.date === state.result) || state.history[0];
-        if (item) startSession("mistakes", item.ids.filter(questionId => item.answers[questionId] !== bank.get(questionId).answer));
+        if (item) startSession("mistakes", item.ids.filter(questionId => !isCorrect(questionId, item.answers[questionId])));
         return;
       }
       case "filter":
         filter = value;
+        bankPage = 0;
         render();
         break;
+      case "bank-page":
+        bankPage = number;
+        render();
+        document.querySelector(".bank-question")?.focus();
+        return;
       case "bookmark": {
         const alreadySaved = state.bookmarks.includes(number);
         state.bookmarks = alreadySaved ? state.bookmarks.filter(item => item !== number) : [...state.bookmarks, number];
@@ -606,14 +700,20 @@ function runKDrive() {
         render();
         app.querySelector(".question")?.focus({ preventScroll: true });
         return;
-      case "answer":
+      case "answer": {
         if (session.checked[id]) return;
-        session.answers[id] = number;
+        const expected = answerKeys(id).length;
+        const current = selection(session.answers[id]);
+        if (expected === 1) session.answers[id] = number;
+        else if (current.includes(number)) session.answers[id] = current.filter(choice => choice !== number);
+        else if (current.length < expected) session.answers[id] = [...current, number];
+        else return;
         save();
         render();
         break;
+      }
       case "check":
-        if (session.mode === "mock" || session.checked[id] || !Object.hasOwn(session.answers, id)) return;
+        if (session.mode === "mock" || session.checked[id] || !hasAnswer(session, id)) return;
         session.checked[id] = true;
         record(id, session.answers[id]);
         save();
@@ -637,14 +737,18 @@ function runKDrive() {
   app.addEventListener("input", event => {
     if (event.target.id !== "search") return;
     query = event.target.value;
-    document.querySelector("#bank-list").innerHTML = listHtml(visibleIds());
+    bankPage = 0;
+    document.querySelector("#bank-list").innerHTML = bankResults();
   });
 
   app.addEventListener("change", event => {
     const { id, value, checked, name } = event.target;
     if (name === "licence") mockClass = Number(value);
     if (id === "language" || id === "bilingual") {
-      if (id === "language" && Object.hasOwn(languages, value)) state.lang = value;
+      if (id === "language" && Object.hasOwn(languages, value)) {
+        state.lang = value;
+        bankPage = 0;
+      }
       if (id === "bilingual") state.bilingual = checked;
       save();
       render();
@@ -655,7 +759,8 @@ function runKDrive() {
   app.addEventListener("submit", event => {
     if (event.target.id !== "mock-setup") return;
     event.preventDefault();
-    startSession("mock", shuffled(ids).slice(0, 40), mockClass);
+    const eligible = availableIds().filter(id => !bank.get(id).video && displayNumber(id) <= 1000);
+    startSession("mock", shuffled(eligible).slice(0, 40), mockClass);
   });
 
   skip.addEventListener("click", event => {
