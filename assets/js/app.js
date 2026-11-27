@@ -104,7 +104,7 @@ function runKDrive() {
     const isHome = route === "home";
     const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
     const brand = `<a class="brand" href="#home">
-      <img src="assets/images/road-nuri.svg" alt="" width="44" height="44">
+      <img src="assets/images/favicon.svg" alt="" width="44" height="44">
       <span class="brand-name"><span lang="en">Road Nuri</span><strong class="brand-hangul" lang="ko">누리</strong><small>${t("theory")}</small></span>
     </a>`;
     app.innerHTML = `
