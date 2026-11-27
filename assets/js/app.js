@@ -103,7 +103,10 @@ function runKDrive() {
     skip.textContent = t("skip");
     const isHome = route === "home";
     const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
-    const brand = `<a class="brand" href="#home"><img src="assets/images/favicon.svg" alt=""><span class="brand-name">K-Drive<small>${t("theory")}</small></span></a>`;
+    const brand = `<a class="brand" href="#home">
+      <img src="assets/images/road-nuri.svg" alt="" width="44" height="44">
+      <span class="brand-name"><span lang="en">Road Nuri</span><strong class="brand-hangul" lang="ko">누리</strong><small>${t("theory")}</small></span>
+    </a>`;
     app.innerHTML = `
       <div class="shell ${isHome ? "home-shell" : ""}">
         ${isHome ? "" : `
@@ -125,7 +128,7 @@ function runKDrive() {
           <main id="main" tabindex="-1">
             ${storageAvailable ? "" : `<div class="notice" role="status">${t("storageError")}</div>`}
             ${pages[route]()}
-            <footer><span>K-Drive · ${t("footer")}</span>${external("official", examGuide)}</footer>
+            <footer><span><b lang="en">Road Nuri</b> · <b lang="ko">누리</b> · ${t("footer")}</span>${external("official", examGuide)}</footer>
           </main>
         </div>
       </div>`;
@@ -152,7 +155,7 @@ function runKDrive() {
           <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
         </a>
         <a class="entry-card course-entry" href="#course">
-          <span class="entry-card-top"><span class="tile teal">${icon("video")}</span><span class="free-label">${t("free")}</span></span>
+          <span class="entry-card-top"><span class="tile amber">${icon("video")}</span><span class="free-label">${t("free")}</span></span>
           <h2>${t("course")}</h2>
           <p>${t("courseIntro")}</p>
           <span class="entry-tags"><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span><span>${lessons.length} ${t("videoLessons")}</span></span>
