@@ -10,6 +10,8 @@ function runKDrive() {
   const academySite = "https://sialedu.vercel.app/";
   const officialBank = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardEngList.do?menuCd=MN-PO-1152";
   const koreanBank = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardKor.do?bbscttSn=1955&menuCd=MN-PO-1151";
+  const safeDriving = "https://www.safedriving.or.kr";
+  const practicalBooking = safeDriving + "/drvLicnsExam/selectDrvLicnsExamTerms.do?menuCd=MN-PO-1132";
   const videoBoard = "https://www.safedriving.or.kr/subExamBoard/";
   const videoPosts = {
     966: 1301, 967: 1302, 968: 1303, 969: 563, 970: 1304, 971: 1305, 972: 564,
@@ -202,7 +204,12 @@ function runKDrive() {
             </div>
           </a>
         </div>
-      </section>`;
+      </section>
+      <a class="resource-entry" href="#guide">
+        <span class="tile">${icon("guide")}</span>
+        <div><h2>${t("guide")}</h2><p>${t("resourceEntryCopy")}</p></div>
+        <span class="resource-arrow">${icon("arrow")}</span>
+      </a>`;
   }
 
   function siteFooter(route) {
@@ -475,17 +482,53 @@ function runKDrive() {
   }
 
   function guidePage() {
-    return `${heading("guide", "guideCopy")}
-      <section class="panel"><h2>${t("theory")}</h2><p>${t("guideInfo")}</p>
-        <div class="guide-links">${external("official", examGuide, "btn primary")}${external("procedure", procedure, "btn")}</div>
+    const steps = [
+      {
+        title: "resourcePrepare", copy: "resourcePrepareCopy", links: [
+          ["officialEnglishBank", officialBank],
+          ["officialKoreanBank", koreanBank],
+          ["resourceCentres", safeDriving + "/enGuide/selectEnGuide12.do"]
+        ]
+      },
+      {
+        title: "resourceSafety", copy: "resourceSafetyCopy", links: [
+          ["resourceEducation", safeDriving + "/applyTfcSftEdu/selectApplyTfcSftEduSchedule.do?menuCd=MN-PO-1121"],
+          ["resourcePhysical", safeDriving + "/dtGuide/selectDtGuide07.do"]
+        ]
+      },
+      {
+        title: "resourceWritten", copy: "resourceWrittenCopy", links: [
+          ["official", examGuide],
+          ["resourceId", safeDriving + "/commonManage/selectCommonIdAcceptRangePop.do"],
+          ["resourceWalkIn", safeDriving + "/dtGuide/selectDtGuide02Pop.do"]
+        ]
+      },
+      {
+        title: "resourceSkills", copy: "resourceSkillsCopy", links: [
+          ["resourceBookSkills", practicalBooking],
+          ["resourcePermit", safeDriving + "/pracLicnsIssue/selectPracLicnsIssueChoice.do?menuCd=MN-PO-1141"]
+        ]
+      },
+      {
+        title: "resourceRoad", copy: "resourceRoadCopy", links: [
+          ["resourceBookRoad", practicalBooking],
+          ["resourceRoadGuide", safeDriving + "/enGuide/selectEnGuide10.do"],
+          ["resourceIssue", safeDriving + "/enGuide/selectEnGuide11.do"]
+        ]
+      }
+    ];
+    return `${heading("guide", "guideCopy", external("procedure", procedure, "btn"))}
+      <section class="panel resource-exchange" aria-labelledby="exchange-title">
+        <div><h2 id="exchange-title">${t("resourceExchange")}</h2><p>${t("resourceExchangeCopy")}</p></div>
+        ${external("resourceExchangeLink", safeDriving + "/enGuide/selectEnGuide22.do", "btn")}
       </section>
-      <section class="panel"><h2>${t("practice")}</h2>
-        <div class="guide-links">
-          ${external("officialBank", officialBank, "btn primary")}
-          ${external("papers", "https://sites.google.com/view/indunilkorea/dl", "btn")}
-          ${link("course", "course", "", "video")}
-        </div>
-      </section>`;
+      <ol class="resource-steps">
+        ${steps.map(({ title, copy, links }, index) => `<li class="panel resource-step">
+          <span class="resource-step-number" aria-hidden="true">${index + 1}</span>
+          <div><h2>${t(title)}</h2><p>${t(copy)}</p>
+          <div class="actions">${links.map(([label, url]) => external(label, url, "btn")).join("")}</div></div>
+        </li>`).join("")}
+      </ol>`;
   }
 
   function progressPage() {
