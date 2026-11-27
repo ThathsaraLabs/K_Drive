@@ -233,6 +233,13 @@ function runKDrive() {
   function collaborationCredits() {
     return `
       <div class="home-credits">
+        <section class="developer-credit" aria-labelledby="developer-heading">
+          <h2 id="developer-heading">${t("developedBy")}</h2>
+          <a class="developer-link" href="${developerSite}" target="_blank" rel="noopener noreferrer">
+            <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
+            <span lang="en">Vector Labs AI</span><span class="external-arrow" aria-hidden="true">↗</span>
+          </a>
+        </section>
         <section class="collaboration" aria-labelledby="collaboration-heading">
           <h2 id="collaboration-heading">${t("collaboration")}</h2>
           <ul class="collaboration-list">
@@ -249,13 +256,6 @@ function runKDrive() {
               </a>
             </li>
           </ul>
-        </section>
-        <section class="developer-credit" aria-labelledby="developer-heading">
-          <h2 id="developer-heading">${t("developedBy")}</h2>
-          <a class="developer-link" href="${developerSite}" target="_blank" rel="noopener noreferrer">
-            <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
-            <span lang="en">Vector Labs AI</span><span class="external-arrow" aria-hidden="true">↗</span>
-          </a>
         </section>
       </div>`;
   }
