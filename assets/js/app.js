@@ -6,7 +6,10 @@ function runKDrive() {
   const examGuide = "https://www.safedriving.or.kr/enGuide/selectEnGuide05.do?language=en";
   const procedure = "https://www.safedriving.or.kr/enGuide/selectEnGuide01.do?menuCd=MN-EN-1110";
   const developerSite = "https://vector-labs-ai.vercel.app/";
+  const e9paySite = "https://www.e9pay.co.kr/";
+  const academySite = "https://sialedu.vercel.app/";
   const officialBank = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardEngList.do?menuCd=MN-PO-1152";
+  const koreanBank = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardKor.do?bbscttSn=1955&menuCd=MN-PO-1151";
   const videoBoard = "https://www.safedriving.or.kr/subExamBoard/";
   const videoPosts = {
     966: 1301, 967: 1302, 968: 1303, 969: 563, 970: 1304, 971: 1305, 972: 564,
@@ -18,6 +21,7 @@ function runKDrive() {
   const bank = new Map([...questions, ...koroadQuestions].map(question => [question.num, question]));
   const bankPageSize = 40;
   const languages = { en: ["english", 0], si: ["sinhala", 1], ko: ["korean", 2] };
+  const languageNames = { en: "English", si: "සිංහල", ko: "한국어" };
   const routes = { dashboard: "home", practice: "book", course: "video", mock: "clock", mistakes: "rotate", progress: "chart", guide: "guide" };
   const lessons = ["PvQ866pbOec", "5zY6liPHBc4", "W5zNg-1LLR0", "C7rL5nDj66c", "2RM_h1EdYBE"];
   const canEmbedLessons = ["http:", "https:"].includes(location.protocol);
@@ -48,7 +52,7 @@ function runKDrive() {
   let mockClass = state.licence;
 
   function readState() {
-    const initial = { lang: "en", licence: 2, bilingual: false, bookmarks: [], stats: {}, history: [], session: null, courseLesson: 1, completedLessons: [] };
+    const initial = { lang: "en", licence: 2, bookmarks: [], stats: {}, history: [], session: null, courseLesson: 1, completedLessons: [] };
     try {
       const saved = localStorage.getItem(storageKey);
       if (saved) return { ...initial, ...JSON.parse(saved) };
@@ -93,6 +97,16 @@ function runKDrive() {
     return `<a class="${style}" href="${url}" target="_blank" rel="noopener noreferrer">${t(label)}</a>`;
   }
 
+  function languageChoices(action, label, active, question = null) {
+    return `<div class="language-choice" role="group" aria-label="${t(label)}">
+      <span class="language-choice-label">${icon("globe")}${t(label)}</span>
+      <div class="language-choice-options">${Object.entries(languageNames).map(([key, name]) => {
+        const unavailable = question && !question[languages[key][0]];
+        return `<button type="button" lang="${key}" data-action="${action}" data-value="${key}" aria-pressed="${key === active}" ${unavailable ? "disabled" : ""}>${name}</button>`;
+      }).join("")}</div>
+    </div>`;
+  }
+
   function heading(label, copy = "", action = "") {
     return `<header class="page-heading"><div><h1 tabindex="-1">${t(label)}</h1>${copy ? `<p>${t(copy)}</p>` : ""}</div>${action}</header>`;
   }
@@ -133,22 +147,19 @@ function runKDrive() {
         <div>
           <header class="topbar">
             ${isHome ? brand : `<div class="crumb"><a href="#home">${t("home")}</a>${icon("chevron")}<strong>${t(page)}</strong></div>`}
-            <label class="language">${icon("globe")}<span class="visually-hidden">${t("language")}</span>
+            ${isHome ? languageChoices("site-language", "language", state.lang) : `<label class="language">${icon("globe")}<span class="visually-hidden">${t("language")}</span>
               <select id="language"><option value="en" lang="en">English</option><option value="si" lang="si">සිංහල</option><option value="ko" lang="ko">한국어</option></select>
-            </label>
+            </label>`}
           </header>
           <main id="main" tabindex="-1">
             ${storageAvailable ? "" : `<div class="notice" role="status">${t("storageError")}</div>`}
             ${pages[route]()}
-            <footer>
-              <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
-              ${isHome ? "" : `<a class="footer-credit" href="${developerSite}" target="_blank" rel="noopener noreferrer">${t("developedBy")} <b lang="en">Vector Labs AI</b> ↗</a>`}
-              ${external("official", examGuide)}
-            </footer>
+            ${siteFooter(route)}
           </main>
         </div>
       </div>`;
-    document.querySelector("#language").value = state.lang;
+    const languageSelect = document.querySelector("#language");
+    if (languageSelect) languageSelect.value = state.lang;
     if (route === "session" && state.session?.deadline) tick();
     if (focus) app.querySelector("h1")?.focus({ preventScroll: true });
   }
@@ -190,23 +201,51 @@ function runKDrive() {
             </div>
           </a>
         </div>
-      </div>
-      ${homeCredits()}`;
+      </div>`;
   }
 
-  function homeCredits() {
+  function siteFooter(route) {
+    const hasQuestionSources = ["practice", "mock", "session", "results"].includes(route);
+    return `<footer class="site-footer">
+      ${hasQuestionSources ? questionSources() : ""}
+      ${collaborationCredits()}
+      <div class="footer-meta">
+        <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
+        ${external("official", examGuide)}
+      </div>
+    </footer>`;
+  }
+
+  function questionSources() {
+    return `<section class="question-sources" aria-labelledby="question-sources-title">
+      <h2 id="question-sources-title">${t("questionSources")}</h2>
+      <p>${t("sourceNote")}</p>
+      <ul>
+        <li>${external("officialEnglishBank", officialBank)}</li>
+        <li>${external("officialKoreanBank", koreanBank)}</li>
+        <li>${external("officialVideos", videoBoard + "selectSubExamBoardMovieList.do?menuCd=MN-PO-1153")}</li>
+      </ul>
+      <p>${t("sinhalaSourceNote")}</p>
+    </section>`;
+  }
+
+  function collaborationCredits() {
     return `
       <div class="home-credits">
         <section class="collaboration" aria-labelledby="collaboration-heading">
           <h2 id="collaboration-heading">${t("collaboration")}</h2>
           <ul class="collaboration-list">
             <li>
-              <img src="assets/images/e9pay.png" alt="" width="447" height="447" loading="lazy">
-              <span lang="en">E9pay</span>
+              <a class="partner-link" href="${e9paySite}" target="_blank" rel="noopener noreferrer">
+                <img src="assets/images/e9pay.png" alt="" width="447" height="447" loading="lazy">
+                <span lang="en">E9pay</span><span class="external-arrow" aria-hidden="true">↗</span>
+              </a>
             </li>
             <li>
-              <img src="assets/images/seoul-language-academy.jpeg" alt="" width="439" height="439" loading="lazy">
-              <span lang="en">Seoul International Academy of Languages</span>
+              <a class="partner-link" href="${academySite}" target="_blank" rel="noopener noreferrer">
+                <img src="assets/images/seoul-language-academy.jpeg" alt="" width="439" height="439" loading="lazy">
+                <span lang="en">Seoul International Academy of Languages</span><span class="external-arrow" aria-hidden="true">↗</span>
+              </a>
             </li>
           </ul>
         </section>
@@ -214,7 +253,7 @@ function runKDrive() {
           <h2 id="developer-heading">${t("developedBy")}</h2>
           <a class="developer-link" href="${developerSite}" target="_blank" rel="noopener noreferrer">
             <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
-            <span lang="en">Vector Labs AI</span><span aria-hidden="true">↗</span>
+            <span lang="en">Vector Labs AI</span><span class="external-arrow" aria-hidden="true">↗</span>
           </a>
         </section>
       </div>`;
@@ -337,9 +376,13 @@ function runKDrive() {
       </section>`;
   }
 
-  function questionText(id) {
+  function questionText(id, language = state.lang) {
     const question = bank.get(id);
-    return question[languages[state.lang][0]] || question.english;
+    return question[languages[language][0]] || question.english;
+  }
+
+  function questionLanguageFor(id, preferred) {
+    return bank.get(id)[languages[preferred]?.[0]] ? preferred : "en";
   }
 
   function availableIds() {
@@ -388,8 +431,19 @@ function runKDrive() {
   }
 
   function questionBank() {
-    return `${heading("bank", "", `<div class="actions">${button("fullPractice", "full")}${button("start", "quick", { style: "primary", symbol: "play" })}</div>`)}
-      <p class="section-copy">${t(state.lang === "si" ? "sinhalaBankNote" : "sourceNote")} ${external("officialBank", officialBank, "text-link")}</p>
+    const ongoing = state.session?.mode === "practice";
+    return `${heading("bank")}
+      <section class="bank-start" aria-labelledby="bank-start-title">
+        <div>
+          <h2 id="bank-start-title">${t("orderedPractice")}</h2>
+          <p>${t("orderedPracticeCopy")}</p>
+          ${state.lang === "si" ? `<p class="bank-caption">${t("sinhalaBankNote")}</p>` : ""}
+        </div>
+        <div class="actions">
+          ${button("startQuestionOne", "full", { style: "primary", symbol: "arrow" })}
+          ${ongoing ? link("resume", "session") : button("quick", "quick")}
+        </div>
+      </section>
       <div class="filters">
         <input class="search" id="search" type="search" value="${escapeHtml(query)}" placeholder="${t("search")}" aria-label="${t("search")}">
         ${["all", "saved"].map(key => `<button type="button" class="btn bank-filter" aria-pressed="${filter === key}" data-action="filter" data-value="${key}">${t(key)}</button>`).join("")}
@@ -455,7 +509,7 @@ function runKDrive() {
     if (state.session && !window.confirm(t("replace"))) return;
     state.licence = licence;
     state.session = {
-      mode, licence, ids: [...new Set(list)], position: 0, answers: {}, checked: {},
+      mode, licence, ids: [...new Set(list)], position: 0, answers: {}, checked: {}, questionLang: state.lang,
       deadline: mode === "mock" ? Date.now() + 40 * 60_000 : null
     };
     save();
@@ -485,13 +539,13 @@ function runKDrive() {
     return indices.map(index => escapeHtml(choices[index])).join(" · ");
   }
 
-  function questionMedia(id) {
+  function questionMedia(id, language = state.lang) {
     const question = bank.get(id);
     if (question.image) {
-      const context = questionText(id).context || [];
+      const context = questionText(id, language).context || [];
       return `<figure class="question-figure">
         <img class="question-media" src="${question.image}" alt="${t("question")} ${question.sourceNum} · KoROAD" loading="lazy">
-        ${context.length ? `<figcaption>${context.map(escapeHtml).join(" · ")}</figcaption>` : ""}
+        ${context.length ? `<figcaption lang="${language}">${context.map(escapeHtml).join(" · ")}</figcaption>` : ""}
       </figure>`;
     }
     if (!question.video) return "";
@@ -511,11 +565,13 @@ function runKDrive() {
     if (!session) return `${heading("practice")}<p class="notice">${t("emptySession")}</p>${link("dashboard", "dashboard")}`;
     const isMock = session.mode === "mock";
     const id = session.ids[session.position];
-    const { stem, choices } = questionText(id);
+    const question = bank.get(id);
+    const preferredLanguage = session.questionLang || state.lang;
+    const questionLang = questionLanguageFor(id, preferredLanguage);
+    const { stem, choices } = questionText(id, questionLang);
     const selected = selection(session.answers[id]);
     const checked = session.checked[id];
     const answer = answerKeys(id);
-    const korean = state.lang !== "ko" && state.bilingual ? bank.get(id).korean : null;
     const count = session.ids.filter(questionId => hasAnswer(session, questionId)).length;
     const total = session.ids.length;
     const last = session.position === total - 1;
@@ -524,20 +580,24 @@ function runKDrive() {
     return `${heading(session.mode, "", button(isMock ? "submit" : "finish", "finish", { style: "secondary" }))}
       <div class="session-layout">
         <section class="panel">
-          <div class="session-top"><span class="pill">${t("question")} ${session.position + 1} / ${total}</span>
+          <div class="session-top"><div class="actions"><span class="pill">${t("question")} ${session.position + 1} / ${total}</span><span class="question-number">#${displayNumber(id)}</span></div>
             <div class="actions">${isMock ? `<span id="timer" class="timer" aria-label="${t("timeLeft")}"></span>` : ""}${bookmark(id)}</div>
           </div>
           <progress class="progress" value="${count}" max="${total}" aria-label="${t("answered")}"></progress>
-          <h2 class="question" tabindex="-1">${escapeHtml(stem)}${korean ? `<span class="question-ko" lang="ko"><br>${escapeHtml(korean.stem)}</span>` : ""}</h2>
-          ${questionMedia(id)}
+          <div class="question-language-bar">
+            ${languageChoices("question-language", "questionLanguage", questionLang, question)}
+            ${!question.sinhala ? `<p>${t("sinhalaUnavailable")} ${isMock ? "" : `<button type="button" class="inline-link" data-action="open-sinhala-bank">${t("openSinhalaBank")}</button>`}</p>` : ""}
+            ${preferredLanguage === "ko" && !question.korean ? `<p>${t("koreanUnavailable")}</p>` : ""}
+          </div>
+          <h2 class="question" tabindex="-1" lang="${questionLang}">${escapeHtml(stem)}</h2>
+          ${questionMedia(id, questionLang)}
           ${answer.length > 1 ? `<p class="section-copy">${t("selectAnswers").replace("{count}", answer.length)}</p>` : ""}
-          ${state.lang === "ko" ? "" : `<label class="section-copy"><input id="bilingual" type="checkbox" ${korean ? "checked" : ""}> ${t("secondary")}</label>`}
           <div class="options">
             ${choices.map((choice, index) => `<button type="button" class="option ${checked ? answer.includes(index) ? "correct" : selected.includes(index) ? "wrong" : "" : ""}" data-action="answer" data-value="${index}" aria-pressed="${selected.includes(index)}" ${checked ? "disabled" : ""}>
-              <span class="option-key">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(choice)}${korean ? `<br><span lang="ko">${escapeHtml(korean.choices[index])}</span>` : ""}</span>
+              <span class="option-key">${String.fromCharCode(65 + index)}</span><span lang="${questionLang}">${escapeHtml(choice)}</span>
             </button>`).join("")}
           </div>
-          ${checked ? `<div class="feedback ${correct ? "" : "wrong"}" tabindex="-1" role="status"><strong>${t(correct ? "correct" : "incorrect")}</strong> · ${t("answer")} — ${choiceText(choices, answer)}</div>` : ""}
+          ${checked ? `<div class="feedback ${correct ? "" : "wrong"}" tabindex="-1" role="status"><strong>${t(correct ? "correct" : "incorrect")}</strong> · ${t("answer")} — <span lang="${questionLang}">${choiceText(choices, answer)}</span></div>` : ""}
           <div class="session-controls">
             ${button("previous", "jump", { value: session.position - 1, disabled: !session.position })}
             <div class="actions">
@@ -598,11 +658,12 @@ function runKDrive() {
       </section>
       <section class="panel"><h2>${t("review")}</h2>
         ${item.ids.map(id => {
-          const { stem, choices } = questionText(id);
+          const language = questionLanguageFor(id, item.questionLang || state.lang);
+          const { stem, choices } = questionText(id, language);
           const choice = selection(item.answers[id]);
           const status = !hasAnswer(item, id) ? "unanswered" : isCorrect(id, choice) ? "correct" : "incorrect";
-          return `<details class="result-row"><summary>#${displayNumber(id)} · ${escapeHtml(stem)} <span class="pill">${t(status)}</span></summary>
-            ${questionMedia(id)}${choice.length ? `<p>${t("yourAnswer")} — ${choiceText(choices, choice)}</p>` : ""}<p>${t("answer")} — ${choiceText(choices, answerKeys(id))}</p></details>`;
+          return `<details class="result-row"><summary>#${displayNumber(id)} · <span lang="${language}">${escapeHtml(stem)}</span> <span class="pill">${t(status)}</span></summary>
+            ${questionMedia(id, language)}${choice.length ? `<p>${t("yourAnswer")} — <span lang="${language}">${choiceText(choices, choice)}</span></p>` : ""}<p>${t("answer")} — <span lang="${language}">${choiceText(choices, answerKeys(id))}</span></p></details>`;
         }).join("")}
       </section>`;
   }
@@ -628,11 +689,32 @@ function runKDrive() {
     const number = Number(value);
     const session = state.session;
     const id = session?.ids[session.position];
-    if (["answer", "check", "jump", "finish"].includes(action) && (!session || (session.deadline && session.deadline <= Date.now()))) {
+    if (["answer", "check", "jump", "finish", "question-language"].includes(action) && (!session || (session.deadline && session.deadline <= Date.now()))) {
       tick();
       return;
     }
     switch (action) {
+      case "site-language":
+        if (!Object.hasOwn(languages, value)) return;
+        state.lang = value;
+        bankPage = 0;
+        save();
+        render();
+        break;
+      case "question-language":
+        if (!Object.hasOwn(languages, value) || !bank.get(id)[languages[value][0]]) return;
+        session.questionLang = value;
+        save();
+        render();
+        break;
+      case "open-sinhala-bank":
+        state.lang = "si";
+        bankPage = 0;
+        query = "";
+        filter = "all";
+        save();
+        go("practice");
+        return;
       case "play-lesson": {
         const id = lessons[number - 1];
         if (!canEmbedLessons || !id || getRoute() !== "course") return;
@@ -664,9 +746,12 @@ function runKDrive() {
       case "full":
         startSession("practice", availableIds());
         return;
-      case "single":
-        startSession("practice", [number]);
+      case "single": {
+        const ordered = getRoute() === "practice" && filter === "all" ? availableIds() : [];
+        const index = ordered.indexOf(number);
+        startSession("practice", index >= 0 ? ordered.slice(index) : [number]);
         return;
+      }
       case "retry":
         startSession("mistakes", missedIds());
         return;
@@ -745,14 +830,11 @@ function runKDrive() {
   });
 
   app.addEventListener("change", event => {
-    const { id, value, checked, name } = event.target;
+    const { id, value, name } = event.target;
     if (name === "licence") mockClass = Number(value);
-    if (id === "language" || id === "bilingual") {
-      if (id === "language" && Object.hasOwn(languages, value)) {
-        state.lang = value;
-        bankPage = 0;
-      }
-      if (id === "bilingual") state.bilingual = checked;
+    if (id === "language" && Object.hasOwn(languages, value)) {
+      state.lang = value;
+      bankPage = 0;
       save();
       render();
       document.getElementById(id)?.focus({ preventScroll: true });
