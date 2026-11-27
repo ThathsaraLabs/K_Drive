@@ -139,29 +139,27 @@ function runKDrive() {
 
   function homePage() {
     return `
-      <section class="hero home-hero">
-        <div class="hero-content">
-          <div class="hero-label">${t("heroLabel")}</div>
-          <h1 tabindex="-1">${t("homeTitle")}</h1>
-          <p>${t("homeIntro")}</p>
-        </div>
-      </section>
-      <div class="home-options">
-        <a class="entry-card" href="#practice">
-          <span class="tile">${icon("book")}</span>
+      <header class="home-intro">
+        <h1 tabindex="-1">${t("homeTitle")}</h1>
+        <p>${t("homeIntro")}</p>
+      </header>
+      <div class="home-options grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
+        <a class="entry-card flex min-w-0 flex-col items-start" href="#practice">
+          <span class="entry-card-top flex w-full items-center justify-between gap-2"><span class="tile">${icon("book")}</span><span class="question-count">${ids.length} ${t("questionsUnit")}</span></span>
           <h2>${t("examPractice")}</h2>
           <p>${t("examPracticeCopy")}</p>
           <span class="entry-tags"><span lang="en">English</span><span lang="ko">한국어 <span lang="en">(Korean)</span></span><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span></span>
           <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
         </a>
-        <a class="entry-card course-entry" href="#course">
-          <span class="entry-card-top"><span class="tile amber">${icon("video")}</span><span class="free-label">${t("free")}</span></span>
+        <a class="entry-card course-entry flex min-w-0 flex-col items-start" href="#course">
+          <span class="entry-card-top flex w-full items-center justify-between gap-2"><span class="tile course-tile">${icon("video")}</span><span class="free-label">${t("free")}</span></span>
           <h2>${t("course")}</h2>
           <p>${t("courseIntro")}</p>
           <span class="entry-tags"><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span><span>${lessons.length} ${t("videoLessons")}</span></span>
           <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
         </a>
-      </div>`;
+      </div>
+      <div class="home-photo mt-5 sm:mt-7" aria-hidden="true"></div>`;
   }
 
   function lessonNumber() {
@@ -205,7 +203,7 @@ function runKDrive() {
         <div><div class="course-labels"><span class="free-label">${t("free")}</span><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span></div>
         <h1 tabindex="-1">${t("course")}</h1><p>${t("courseIntro")}</p></div>
       </header>
-      <div class="course-layout">
+      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)]">
         <section class="panel lesson-panel" aria-labelledby="lesson-title">
           <div class="lesson-header">
             <div><p class="lesson-counter">${t("lesson")} ${number} / ${lessons.length}</p><h2 id="lesson-title">${lessonTitle(number)}</h2></div>
@@ -305,7 +303,7 @@ function runKDrive() {
     return `${heading("bank", "", `<div class="actions">${button("fullPractice", "full")}${button("start", "quick", { style: "primary", symbol: "play" })}</div>`)}
       <div class="filters">
         <input class="search" id="search" type="search" value="${escapeHtml(query)}" placeholder="${t("search")}" aria-label="${t("search")}">
-        ${["all", "saved"].map(key => `<button type="button" class="btn filter" aria-pressed="${filter === key}" data-action="filter" data-value="${key}">${t(key)}</button>`).join("")}
+        ${["all", "saved"].map(key => `<button type="button" class="btn bank-filter" aria-pressed="${filter === key}" data-action="filter" data-value="${key}">${t(key)}</button>`).join("")}
       </div><div id="bank-list">${listHtml(visibleIds())}</div>`;
   }
 
@@ -418,7 +416,7 @@ function runKDrive() {
           </div>
         </section>
         <aside class="panel navigator"><h2>${t("answered")} · ${count}/${total}</h2>
-          <div class="grid">${session.ids.map((questionId, index) => {
+          <div class="question-grid">${session.ids.map((questionId, index) => {
             const answered = Object.hasOwn(session.answers, questionId);
             return `<button type="button" class="${answered ? "done" : ""}" data-action="jump" data-value="${index}" ${index === session.position ? 'aria-current="true"' : ""} aria-label="${t("question")} ${index + 1}, ${t(answered ? "answered" : "unanswered")}">${index + 1}</button>`;
           }).join("")}</div>

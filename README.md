@@ -9,3 +9,5 @@ A browser-based study platform for South Korea's written driving licence test. O
 - Progress, bookmarks, preferences and active sessions are stored in the current browser. Sessions resume with the original mock deadline.
 
 The bundled question bank is study material. For current rules, exam languages, and application steps use the [KoROAD written test guide](https://www.safedriving.or.kr/enGuide/selectEnGuide05.do?language=en).
+
+After editing Tailwind utility classes, run `npm ci` and `npm run build:css` from this folder. The generated stylesheet is committed so the site can run directly on a static host.
