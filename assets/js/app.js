@@ -24,11 +24,12 @@ function runKDrive() {
   const bankPageSize = 40;
   const languages = { en: ["english", 0], si: ["sinhala", 1], ko: ["korean", 2] };
   const languageNames = { en: "English", si: "සිංහල", ko: "한국어" };
-  const routes = { dashboard: "home", practice: "book", course: "video", mock: "clock", mistakes: "rotate", progress: "chart", guide: "guide" };
+  const routes = { dashboard: "dashboard", practice: "book", course: "video", mock: "clock", mistakes: "rotate", progress: "chart", guide: "guide" };
   const lessons = ["PvQ866pbOec", "5zY6liPHBc4", "W5zNg-1LLR0", "C7rL5nDj66c", "2RM_h1EdYBE"];
   const canEmbedLessons = ["http:", "https:"].includes(location.protocol);
   const paths = {
     home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+    dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     clipboard: '<path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="m7.5 11 1 1 2-2m2.5 1h3.5m-9 5 1 1 2-2m2.5 1h3.5"/>',
     book: '<path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 1 1 0-4h14M8 7h8m-8 4h6"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -151,8 +152,8 @@ function runKDrive() {
           ${developerLink("developer-sidebar")}
         </aside>`}
         <div>
-          <header class="topbar">
-            ${isHome ? brand : `<div class="crumb"><a href="#home">${t("home")}</a>${icon("chevron")}<strong>${t(page)}</strong></div>`}
+          <header class="topbar${isHome ? "" : " workspace-topbar"}">
+            ${isHome ? brand : `<div class="topbar-location">${link("home", "home", "primary home-link", "home")}<span class="topbar-page">${t(page)}</span></div>`}
             ${isHome ? languageChoices("site-language", "language", state.lang) : `<label class="language">${icon("globe")}<span class="visually-hidden">${t("language")}</span>
               <select id="language"><option value="en" lang="en">English</option><option value="si" lang="si">සිංහල</option><option value="ko" lang="ko">한국어</option></select>
             </label>`}
@@ -222,7 +223,10 @@ function runKDrive() {
       ${hasQuestionSources ? questionSources() : ""}
       ${collaborationCredits()}
       <div class="footer-meta">
-        <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
+        <div class="footer-identity">
+          <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
+          <span class="footer-release">${t("version")} 2.0 · <time datetime="2026">2026</time></span>
+        </div>
         ${external("official", examGuide)}
       </div>
     </footer>`;

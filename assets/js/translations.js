@@ -73,6 +73,7 @@ const translations = {
   mockCopy: ["40 questions · 40 minutes.","ප්‍රශ්න 40ක් · මිනිත්තු 40ක්.","40문제 · 40분."],
   reviewCopy: ["Retry missed or bookmarked questions.","වැරදුණු හෝ සුරැකි ප්‍රශ්න නැවත පුහුණු වන්න.","틀렸거나 저장한 문제를 다시 풀어 보세요."],
   footer: ["Independent study platform","ස්වාධීන පුහුණු වේදිකාව","독립 학습 플랫폼"],
+  version: ["Version","අනුවාදය","버전"],
   official: ["KoROAD official guide ↗","KoROAD නිල මාර්ගෝපදේශය ↗","KoROAD 공식 안내 ↗"],
   search: ["Search questions by keyword or number","වචනයකින් හෝ අංකයකින් සොයන්න","키워드 또는 번호로 검색"],
   all: ["All questions","සියලු ප්‍රශ්න","전체 문제"],
