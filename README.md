@@ -1,4 +1,4 @@
-# Road Nuri · 누리
+# Road Nuri · 로드누리
 
 A browser-based study platform for South Korea's written driving licence test. Open `index.html` directly or serve this folder with `python -m http.server 8000`.
 

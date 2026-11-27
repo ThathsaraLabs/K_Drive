@@ -117,7 +117,7 @@ function runKDrive() {
     const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
     const brand = `<a class="brand" href="#home">
       <img src="assets/images/favicon.svg" alt="" width="44" height="44">
-      <span class="brand-name"><span lang="en">Road Nuri</span><strong class="brand-hangul" lang="ko">누리</strong>${isHome ? "" : `<small>${t("theory")}</small>`}</span>
+      <span class="brand-name"><span lang="en">Road Nuri</span><span class="brand-hangul" lang="ko">로드누리</span></span>
     </a>`;
     app.innerHTML = `
       <div class="shell ${isHome ? "home-shell" : ""}">
@@ -141,7 +141,7 @@ function runKDrive() {
             ${storageAvailable ? "" : `<div class="notice" role="status">${t("storageError")}</div>`}
             ${pages[route]()}
             <footer>
-              <span><b lang="en">Road Nuri</b> · <b lang="ko">누리</b> · ${t("footer")}</span>
+              <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
               ${isHome ? "" : `<a class="footer-credit" href="${developerSite}" target="_blank" rel="noopener noreferrer">${t("developedBy")} <b lang="en">Vector Labs AI</b> ↗</a>`}
               ${external("official", examGuide)}
             </footer>
