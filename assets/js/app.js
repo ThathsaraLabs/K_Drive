@@ -5,6 +5,7 @@ function runKDrive() {
   const storageKey = "k-drive:study:v1";
   const examGuide = "https://www.safedriving.or.kr/enGuide/selectEnGuide05.do?language=en";
   const procedure = "https://www.safedriving.or.kr/enGuide/selectEnGuide01.do?menuCd=MN-EN-1110";
+  const developerSite = "https://vector-labs-ai.vercel.app/";
   const bank = new Map(questions.map(question => [question.num, question]));
   const ids = [...bank.keys()];
   const languages = { en: ["english", 0], si: ["sinhala", 1], ko: ["korean", 2] };
@@ -128,7 +129,11 @@ function runKDrive() {
           <main id="main" tabindex="-1">
             ${storageAvailable ? "" : `<div class="notice" role="status">${t("storageError")}</div>`}
             ${pages[route]()}
-            <footer><span><b lang="en">Road Nuri</b> · <b lang="ko">누리</b> · ${t("footer")}</span>${external("official", examGuide)}</footer>
+            <footer>
+              <span><b lang="en">Road Nuri</b> · <b lang="ko">누리</b> · ${t("footer")}</span>
+              ${isHome ? "" : `<a class="footer-credit" href="${developerSite}" target="_blank" rel="noopener noreferrer">${t("developedBy")} <b lang="en">Vector Labs AI</b> ↗</a>`}
+              ${external("official", examGuide)}
+            </footer>
           </main>
         </div>
       </div>`;
@@ -159,7 +164,35 @@ function runKDrive() {
           <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
         </a>
       </div>
-      <div class="home-photo mt-5 sm:mt-7" aria-hidden="true"></div>`;
+      <div class="home-photo mt-5 sm:mt-7" aria-hidden="true"></div>
+      ${homeCredits()}`;
+  }
+
+  function homeCredits() {
+    return `
+      <div class="home-credits">
+        <section class="collaboration" aria-labelledby="collaboration-heading">
+          <h2 id="collaboration-heading">${t("collaboration")}</h2>
+          <ul class="collaboration-list">
+            <li>
+              <img src="assets/images/e9pay.png" alt="" width="447" height="447" loading="lazy">
+              <span lang="en">E9pay</span>
+            </li>
+            <li>
+              <img src="assets/images/seoul-language-academy.jpeg" alt="" width="439" height="439" loading="lazy">
+              <span lang="en">Seoul International Academy of Languages</span>
+            </li>
+          </ul>
+        </section>
+        <section class="developer-credit" aria-labelledby="developer-heading">
+          <div>
+            <h2 id="developer-heading">${t("developedBy")}</h2>
+            <p lang="en">Vector Labs AI</p>
+            ${external("visitDeveloper", developerSite, "developer-link")}
+          </div>
+          <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
+        </section>
+      </div>`;
   }
 
   function lessonNumber() {

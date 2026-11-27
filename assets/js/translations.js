@@ -1,5 +1,8 @@
 const translations = {
   home: ["Home","මුල් පිටුව","홈"],
+  collaboration: ["In Collaboration with","සහයෝගයෙන්","협력 기관"],
+  developedBy: ["Developed by","නිර්මාණය කළේ","개발"],
+  visitDeveloper: ["Visit website ↗","වෙබ් අඩවිය බලන්න ↗","웹사이트 방문 ↗"],
   homeTitle: ["Prepare for Korea’s driving licence test.","කොරියානු රියදුරු බලපත්‍ර විභාගයට සූදානම් වෙන්න.","한국 운전면허 학과시험을 준비하세요."],
   homeIntro: ["Practise exam questions or learn step by step with the free Sinhala course.","විභාග ප්‍රශ්න පුහුණු වන්න, නැත්නම් නොමිලේ සිංහල වීඩියෝ පාඨමාලාවෙන් පියවරෙන් පියවර ඉගෙන ගන්න.","시험 문제를 풀거나 무료 싱할라어 강의로 차근차근 학습하세요."],
   examPractice: ["Exam Practice Questions","විභාග ප්‍රශ්න පුහුණුව","시험 문제 풀이"],

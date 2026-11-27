@@ -149,6 +149,20 @@ footer a:hover,.text-link:hover{text-decoration:underline}
 .home-intro h1{font-size:clamp(28px,5vw,54px);font-weight:800;line-height:1.08;letter-spacing:-.052em;text-wrap:balance}
 .home-intro p{font-size:14px;line-height:1.65;color:var(--muted);margin-top:9px}
 .home-photo{min-height:175px;border-radius:20px;background:linear-gradient(90deg,#10244c99,#1b397326),url("../images/seoul-road.webp") center 57%/cover}
+.home-credits{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:18px}
+.collaboration,.developer-credit{min-width:0;border-radius:16px;padding:18px}
+.collaboration{background:#fff;border:1px solid var(--line)}
+.home-credits h2{font-size:12px;font-weight:800}
+.collaboration-list{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;padding:0;margin:11px 0 0}
+.collaboration-list li{display:flex;align-items:center;gap:9px;min-width:0;padding:8px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:800}
+.collaboration-list img{width:50px;height:50px;object-fit:contain;border-radius:6px;flex:none}
+.developer-credit{display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(120deg,#10244c,#173971);color:#fff}
+.developer-credit h2{color:#c1d8ff}
+.developer-credit p{font-size:20px;font-weight:800;letter-spacing:-.025em;margin:3px 0 7px}
+.developer-link{display:inline-flex;align-items:center;min-height:28px;color:#e1eeff;font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.developer-link:hover{color:#fff}
+.developer-credit img{width:min(42%,150px);height:auto;object-fit:contain;border:1px solid #ffffff34;border-radius:8px}
+.footer-credit b{color:var(--accent)}
 .entry-card{background:linear-gradient(135deg,#f2f7ff,#fff 48%);border:1px solid #cddcf6;border-radius:18px;padding:clamp(16px,3vw,26px);box-shadow:0 6px 18px #2746720a}
 .entry-card:hover{border-color:#7199ee;box-shadow:0 9px 23px #27467216}
 .course-entry{background:linear-gradient(135deg,#edf9ff,#fff 48%);border-color:#caddf0}
@@ -199,11 +213,15 @@ footer a:hover,.text-link:hover{text-decoration:underline}
   .sidebar .brand{gap:7px;font-size:18px}
   .sidebar .brand img{width:32px;height:32px}
 }
+@media(max-width:780px){.home-credits{grid-template-columns:minmax(0,1fr);gap:11px}}
 @media(max-width:550px){
   .home-shell .topbar{height:57px;padding-inline:16px}
   .home-intro{margin:0 0 14px}
   .home-intro p{font-size:12px;margin-top:6px}
   .home-photo{min-height:115px;border-radius:14px}
+  .collaboration,.developer-credit{padding:14px}
+  .collaboration-list li{gap:6px;font-size:11px;padding:6px}
+  .collaboration-list img{width:37px;height:37px}
   .entry-card{padding:12px;border-radius:13px}
   .entry-card .tile{width:34px;height:34px}
   .entry-card .tile .icon{width:17px;height:17px}
