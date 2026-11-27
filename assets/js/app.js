@@ -169,7 +169,10 @@ function runKDrive() {
           <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#practice">
             <span class="tile">${icon("clipboard")}</span>
             <div class="entry-content flex min-w-0 flex-col">
-              <h2>${t("examPractice")}</h2>
+              <div class="entry-heading flex items-start justify-between gap-x-2">
+                <h2 class="min-w-0">${t("examPractice")}</h2>
+                <span class="free-label">${t("free")}</span>
+              </div>
               <p>${availableIds().length.toLocaleString(state.lang)} ${t("questionsUnit")} · ${t("timedMocks")}</p>
               <p class="entry-languages">${t("practiceLanguages")}</p>
               <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
@@ -178,11 +181,11 @@ function runKDrive() {
           <a class="entry-card course-entry grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#course">
             <span class="tile course-tile">${icon("video")}</span>
             <div class="entry-content flex min-w-0 flex-col">
-              <div class="entry-heading flex flex-wrap items-center justify-between gap-x-2">
-                <h2>${t("course")}</h2>
+              <div class="entry-heading flex items-start justify-between gap-x-2">
+                <h2 class="min-w-0">${t("course")}</h2>
                 <span class="free-label">${t("free")}</span>
               </div>
-              <p>${t("videoLessonsInSinhala").replace("{count}", lessons.length)}</p>
+              <p>${t("courseLanguage")}</p>
               <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
             </div>
           </a>

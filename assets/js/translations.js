@@ -14,7 +14,7 @@ const translations = {
   courseIntro: ["Study for the Korean driving licence exam with five video lessons in Sinhala.","කොරියානු රියදුරු බලපත්‍ර විභාගය සඳහා සිංහල වීඩියෝ පාඩම් පහකින් ඉගෙන ගන්න.","싱할라어 동영상 강의 5편으로 한국 운전면허 시험을 준비하세요."],
   free: ["Free","නොමිලේ","무료"],
   openCourse: ["Open course","පාඨමාලාවට යන්න","강의 보기"],
-  videoLessonsInSinhala: ["{count} video lessons in Sinhala","සිංහල වීඩියෝ පාඩම් {count}ක්","싱할라어 동영상 강의 {count}편"],
+  courseLanguage: ["Available in Sinhala","සිංහලෙන් ලබාගත හැක","싱할라어로 제공"],
   videoLesson: ["Video lesson","වීඩියෝ පාඩම","동영상 강의"],
   lesson: ["Lesson","පාඩම","강의"],
   playLesson: ["Play lesson","පාඩම නරඹන්න","강의 재생"],
