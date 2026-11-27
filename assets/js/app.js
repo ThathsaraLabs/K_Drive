@@ -168,16 +168,16 @@ function runKDrive() {
     const title = t("homeTitle");
     const accent = t("homeTitleAccent");
     return `
-      <div class="home-study grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-x-0 md:gap-y-6">
-        <header class="home-intro flex flex-col justify-center">
-          <h1 tabindex="-1">${escapeHtml(title).replace(escapeHtml(accent), `<span>${escapeHtml(accent)}</span>`)}</h1>
-          <p>${t("homeIntro")}</p>
-        </header>
-        <div class="home-photo order-last md:order-none">
+      <section class="home-study" aria-labelledby="home-title">
+        <div class="home-photo" aria-hidden="true">
           <img src="assets/images/seoul-boulevard.webp" alt="" width="1536" height="768" fetchpriority="high">
         </div>
-        <div class="home-options grid grid-cols-1 gap-3 md:col-span-2 md:grid-cols-2 md:gap-4">
-          <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#practice">
+        <header class="home-intro">
+          <h1 id="home-title" tabindex="-1">${escapeHtml(title).replace(escapeHtml(accent), `<span>${escapeHtml(accent)}</span>`)}</h1>
+          <p>${t("homeIntro")}</p>
+        </header>
+        <div class="home-options grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
+          <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-4" href="#practice">
             <span class="tile">${icon("clipboard")}</span>
             <div class="entry-content flex min-w-0 flex-col">
               <div class="entry-heading flex items-start justify-between gap-x-2">
@@ -186,10 +186,10 @@ function runKDrive() {
               </div>
               <p>${availableIds().length.toLocaleString(state.lang)} ${t("questionsUnit")} · ${t("timedMocks")}</p>
               <p class="entry-languages">${t("practiceLanguages")}</p>
-              <span class="entry-action">${t("openPractice")}${icon("arrow")}</span>
+              <span class="entry-action">${t("openPractice")}<span>${icon("arrow")}</span></span>
             </div>
           </a>
-          <a class="entry-card course-entry grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-5" href="#course">
+          <a class="entry-card course-entry grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-4" href="#course">
             <span class="tile course-tile">${icon("video")}</span>
             <div class="entry-content flex min-w-0 flex-col">
               <div class="entry-heading flex items-start justify-between gap-x-2">
@@ -197,11 +197,11 @@ function runKDrive() {
                 <span class="free-label">${t("free")}</span>
               </div>
               <p>${t("courseLanguage")}</p>
-              <span class="entry-action">${t("openCourse")}${icon("arrow")}</span>
+              <span class="entry-action">${t("openCourse")}<span>${icon("arrow")}</span></span>
             </div>
           </a>
         </div>
-      </div>`;
+      </section>`;
   }
 
   function siteFooter(route) {
