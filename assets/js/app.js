@@ -138,7 +138,10 @@ function runKDrive() {
     const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
     const brand = `<a class="brand" href="#home">
       <img src="assets/images/favicon.svg" alt="" width="44" height="44">
-      <span class="brand-name"><span lang="en">Road Nuri</span><span class="brand-hangul" lang="ko">로드누리</span></span>
+      <span class="brand-name">
+        <span class="brand-title"><span lang="en">Road Nuri</span><span class="brand-version"><span class="visually-hidden">${t("version")} </span><span aria-hidden="true">v</span>2.0</span></span>
+        <span class="brand-hangul" lang="ko">로드누리</span>
+      </span>
     </a>`;
     app.innerHTML = `
       <div class="shell ${isHome ? "home-shell" : ""}">
@@ -223,10 +226,7 @@ function runKDrive() {
       ${hasQuestionSources ? questionSources() : ""}
       ${collaborationCredits()}
       <div class="footer-meta">
-        <div class="footer-identity">
-          <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")}</span>
-          <span class="footer-release">${t("version")} 2.0 · <time datetime="2026">2026</time></span>
-        </div>
+        <span><b lang="en">Road Nuri</b> · <b lang="ko">로드누리</b> · ${t("footer")} · <time datetime="2026">2026</time></span>
         ${external("official", examGuide)}
       </div>
     </footer>`;
