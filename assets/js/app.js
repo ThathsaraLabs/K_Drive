@@ -57,7 +57,11 @@ function runKDrive() {
     const initial = { lang: "en", licence: 2, bookmarks: [], stats: {}, history: [], session: null, courseLesson: 1, completedLessons: [] };
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved) return { ...initial, ...JSON.parse(saved) };
+      if (saved) {
+        const restored = { ...initial, ...JSON.parse(saved) };
+        if (!Object.hasOwn(languages, restored.lang)) restored.lang = initial.lang;
+        return restored;
+      }
       const legacy = { sin: "si", eng: "en", kor: "ko" };
       return { ...initial, lang: legacy[localStorage.getItem("vl_lang_mode")] || initial.lang };
     } catch {
@@ -144,7 +148,7 @@ function runKDrive() {
           <nav class="nav" aria-label="${t("workspace")}">
             ${Object.entries(routes).map(([name, symbol]) => `<a class="nav-link" href="#${name}" ${name === active ? 'aria-current="page"' : ""}>${icon(symbol)}${t(name)}</a>`).join("")}
           </nav>
-          <div class="sidebar-bottom"><span class="tile">${icon("globe")}</span><div><strong>${t("korea")}</strong>${t("theory")}</div></div>
+          ${developerLink("developer-sidebar")}
         </aside>`}
         <div>
           <header class="topbar">
@@ -205,10 +209,10 @@ function runKDrive() {
           </a>
         </div>
       </section>
-      <a class="resource-entry" href="#guide">
-        <span class="tile">${icon("guide")}</span>
-        <div><h2>${t("guide")}</h2><p>${t("resourceEntryCopy")}</p></div>
-        <span class="resource-arrow">${icon("arrow")}</span>
+      <a class="entry-card resource-entry" href="#guide">
+        <span class="tile resource-tile">${icon("guide")}</span>
+        <div class="entry-content"><h2>${t("guide")}</h2><p>${t("resourceEntryCopy")}</p></div>
+        <span class="entry-action">${t("openResources")}<span>${icon("arrow")}</span></span>
       </a>`;
   }
 
@@ -240,13 +244,7 @@ function runKDrive() {
   function collaborationCredits() {
     return `
       <div class="home-credits">
-        <section class="developer-credit" aria-labelledby="developer-heading">
-          <h2 id="developer-heading">${t("developedBy")}</h2>
-          <a class="developer-link" href="${developerSite}" target="_blank" rel="noopener noreferrer">
-            <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
-            <span lang="en">Vector Labs AI</span><span class="external-arrow" aria-hidden="true">↗</span>
-          </a>
-        </section>
+        ${developerLink("developer-credit")}
         <section class="collaboration" aria-labelledby="collaboration-heading">
           <h2 id="collaboration-heading">${t("collaboration")}</h2>
           <ul class="collaboration-list">
@@ -265,6 +263,14 @@ function runKDrive() {
           </ul>
         </section>
       </div>`;
+  }
+
+  function developerLink(style) {
+    return `<a class="developer-link ${style}" href="${developerSite}" target="_blank" rel="noopener noreferrer">
+      <img src="assets/images/vector-labs-ai.png" alt="" width="1024" height="559" loading="lazy">
+      <span class="developer-label"><span>${t("developedBy")}</span><strong lang="en">Vector Labs AI</strong></span>
+      <span class="external-arrow" aria-hidden="true">↗</span>
+    </a>`;
   }
 
   function lessonNumber() {
@@ -309,7 +315,7 @@ function runKDrive() {
     }
     return `
       <header class="page-heading course-heading">
-        <div><div class="course-labels"><span class="free-label">${t("free")}</span><span lang="si">සිංහල <span lang="en">(Sinhala)</span></span></div>
+        <div><div class="course-labels"><span class="free-label">${t("free")}</span><span>${t("courseLanguage")}</span></div>
         <h1 tabindex="-1">${t("course")}</h1><p>${t("courseIntro")}</p></div>
       </header>
       <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(13rem,17rem)]">
@@ -412,7 +418,10 @@ function runKDrive() {
 
   function listHtml(list, empty = "noMatch") {
     if (!list.length) return `<p class="notice">${t(empty)}</p>`;
-    return `<ul class="bank-list">${list.map(id => `<li><button class="bank-question" type="button" data-action="single" data-value="${id}"><span class="num">#${displayNumber(id)}</span><span>${escapeHtml(questionText(id).stem)}</span></button>${bookmark(id)}</li>`).join("")}</ul>`;
+    return `<ul class="bank-list">${list.map(id => {
+      const language = questionLanguageFor(id, state.lang);
+      return `<li><button class="bank-question" type="button" data-action="single" data-value="${id}"><span class="num">#${displayNumber(id)}</span><span lang="${language}">${escapeHtml(questionText(id, language).stem)}</span></button>${bookmark(id)}</li>`;
+    }).join("")}</ul>`;
   }
 
   function visibleIds() {
