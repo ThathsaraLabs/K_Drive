@@ -173,6 +173,7 @@ function runKDrive() {
           <img src="assets/images/seoul-boulevard.webp" alt="" width="1536" height="768" fetchpriority="high">
         </div>
         <header class="home-intro">
+          <div class="home-country"><img src="assets/images/south-korea-flag.svg" alt="" width="27" height="18"><span>${t("korea")}</span></div>
           <h1 id="home-title" tabindex="-1">${escapeHtml(title).replace(escapeHtml(accent), `<span>${escapeHtml(accent)}</span>`)}</h1>
           <p>${t("homeIntro")}</p>
         </header>
