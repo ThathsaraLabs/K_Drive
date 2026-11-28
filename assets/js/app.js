@@ -120,7 +120,7 @@ function runKDrive() {
 
   function getRoute() {
     const route = location.hash.slice(1).split("/")[0];
-    return Object.hasOwn(routes, route) || ["session", "results"].includes(route) ? route : "home";
+    return Object.hasOwn(routes, route) || ["exam", "session", "results"].includes(route) ? route : "home";
   }
 
   function go(route) {
@@ -130,12 +130,13 @@ function runKDrive() {
 
   function render(focus = false) {
     const route = getRoute();
-    const page = route === "session" ? state.session?.mode || "practice" : route === "results" ? "results" : route;
+    const page = route === "session" ? state.session?.mode || "practice" : route === "exam" ? "examPractice" : route;
     const active = route === "session" ? page === "mock" ? "mock" : "practice" : route === "results" ? "progress" : route;
     document.documentElement.lang = state.lang;
     skip.textContent = t("skip");
     const isHome = route === "home";
-    const pages = { home: homePage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
+    const isExam = route === "exam";
+    const pages = { home: homePage, exam: examPage, dashboard, practice: questionBank, course: coursePage, mock: mockSetup, mistakes: mistakeReview, progress: progressPage, guide: guidePage, session: sessionPage, results: resultPage };
     const brand = `<a class="brand" href="#home">
       <img src="assets/images/favicon.svg" alt="" width="44" height="44">
       <span class="brand-name">
@@ -144,13 +145,13 @@ function runKDrive() {
       </span>
     </a>`;
     app.innerHTML = `
-      <div class="shell ${isHome ? "home-shell" : ""}">
-        ${isHome ? "" : `
+      <div class="shell ${isHome ? "home-shell" : isExam ? "exam-shell" : ""}">
+        ${isHome || isExam ? "" : `
         <aside class="sidebar">
           ${brand}
           <p class="nav-label">${t("workspace")}</p>
           <nav class="nav" aria-label="${t("workspace")}">
-            ${Object.entries(routes).map(([name, symbol]) => `<a class="nav-link nav-link-${name}" href="#${name}" ${name === active ? 'aria-current="page"' : ""}><span class="nav-icon">${icon(symbol)}</span><span>${t(name)}</span></a>`).join("")}
+            ${Object.keys(routes).map(name => studyLink(name, active)).join("")}
           </nav>
           ${developerLink("developer-sidebar")}
         </aside>`}
@@ -188,7 +189,7 @@ function runKDrive() {
           <p>${t("homeIntro")}</p>
         </header>
         <div class="home-options grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-4" href="#practice">
+          <a class="entry-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 lg:gap-4" href="#exam">
             <span class="tile">${icon("clipboard")}</span>
             <div class="entry-content flex min-w-0 flex-col">
               <div class="entry-heading flex items-start justify-between gap-x-2">
@@ -372,6 +373,35 @@ function runKDrive() {
   function modeCard(title, copy, symbol, color, route, action) {
     const contents = `<span class="mode-top"><span class="tile ${color}">${icon(symbol)}</span><span class="arrow">${icon("arrow")}</span></span><strong>${t(title)}</strong><p>${t(copy)}</p>`;
     return route ? `<a class="mode-card" href="#${route}">${contents}</a>` : `<button type="button" class="mode-card" data-action="${action}">${contents}</button>`;
+  }
+
+  function studyLink(name, active) {
+    const isPractice = name === "practice";
+    const current = name === active ? `aria-current="${isPractice ? "location" : "page"}"` : "";
+    return `<a class="nav-link nav-link-${name}" href="#${isPractice ? "exam" : name}" ${current}>
+      <span class="nav-icon">${icon(routes[name])}</span><span>${t(isPractice ? "examPractice" : name)}</span>
+    </a>`;
+  }
+
+  function examPage() {
+    const choices = [
+      ["practice", "questionPractice", "questionPracticeCopy", "openQuestionBank"],
+      ["mock", "mock", "mockCopy", "openMockSetup"]
+    ];
+    return `${heading("examPractice", "examChoiceCopy")}
+      <div class="exam-choices">
+        ${choices.map(([route, title, copy, action]) => `<a class="exam-choice exam-choice-${route}" href="#${route}">
+          <span class="exam-choice-icon">${icon(routes[route])}</span>
+          <div><h2>${t(title)}</h2><p>${t(copy)}</p></div>
+          <span class="exam-choice-action">${t(action)} ${icon("arrow")}</span>
+        </a>`).join("")}
+      </div>
+      <section class="exam-tools" aria-labelledby="exam-tools-title">
+        <h2 class="section-heading" id="exam-tools-title">${t("studyTools")}</h2>
+        <nav class="exam-tool-links" aria-labelledby="exam-tools-title">
+          ${["dashboard", "progress", "mistakes", "course", "guide"].map(name => studyLink(name)).join("")}
+        </nav>
+      </section>`;
   }
 
   function dashboard() {
