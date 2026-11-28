@@ -385,8 +385,8 @@ function runKDrive() {
 
   function examPage() {
     const choices = [
-      ["practice", "questionPractice", "questionPracticeCopy", "openQuestionBank"],
-      ["mock", "mock", "mockCopy", "openMockSetup"]
+      ["mock", "mock", "mockCopy", "openMockSetup"],
+      ["practice", "questionPractice", "questionPracticeCopy", "openQuestionBank"]
     ];
     return `${heading("examPractice", "examChoiceCopy")}
       <div class="exam-choices">
