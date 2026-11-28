@@ -1,4 +1,8 @@
 const translations = {
+  translateSinhalaHint: ["Choose සිංහල to translate this question and its answers with Google Translate.","මෙම ප්‍රශ්නය සහ පිළිතුරු Google Translate මඟින් පරිවර්තනය කිරීමට සිංහල තෝරන්න.","싱할라어를 선택하면 Google 번역으로 문제와 선택지를 번역합니다."],
+  translatingSinhala: ["Translating into Sinhala…","සිංහලට පරිවර්තනය වෙමින් පවතී…","싱할라어로 번역 중…"],
+  translationFailed: ["Translation could not load. Check your connection and choose සිංහල to retry.","පරිවර්තනය ලබාගත නොහැකි විය. අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කර නැවත සිංහල තෝරන්න.","번역을 불러오지 못했습니다. 연결을 확인하고 싱할라어를 다시 선택하세요."],
+  machineSinhalaNote: ["Google machine translation. Compare with the English or Korean original when studying.","Google ස්වයංක්‍රීය පරිවර්තනයකි. අධ්‍යයනයේදී ඉංග්‍රීසි හෝ කොරියානු මුල් ප්‍රශ්නය සමඟ සසඳන්න.","Google 자동 번역입니다. 학습 시 영어 또는 한국어 원문과 비교하세요."],
   home: ["Home","මුල් පිටුව","홈"],
   collaboration: ["In Collaboration with","සහයෝගයෙන්","협력 기관"],
   developedBy: ["Developed by","සංවර්ධනය කළේ","개발사"],

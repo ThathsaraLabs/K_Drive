@@ -48,6 +48,8 @@ function runKDrive() {
   };
 
   let storageAvailable = true;
+  const translatingQuestions = new Set();
+  const translationErrors = new Set();
   let state = readState();
   let filter = "all";
   let query = "";
@@ -108,7 +110,7 @@ function runKDrive() {
     return `<div class="language-choice" role="group" aria-label="${t(label)}">
       <span class="language-choice-label">${icon("globe")}${t(label)}</span>
       <div class="language-choice-options">${Object.entries(languageNames).map(([key, name]) => {
-        const unavailable = question && !question[languages[key][0]];
+        const unavailable = question && key !== "si" && !question[languages[key][0]];
         return `<button type="button" lang="${key}" data-action="${action}" data-value="${key}" aria-pressed="${key === active}" ${unavailable ? "disabled" : ""}>${name}</button>`;
       }).join("")}</div>
     </div>`;
@@ -433,6 +435,33 @@ function runKDrive() {
     return bank.get(id)[languages[preferred]?.[0]] ? preferred : "en";
   }
 
+  async function translateSinhala(id) {
+    const question = bank.get(id);
+    if (!question || question.sinhala || translatingQuestions.has(id)) return;
+    translatingQuestions.add(id);
+    translationErrors.delete(id);
+    render();
+    try {
+      const texts = [question.english.stem, ...question.english.choices];
+      const translated = await Promise.all(texts.map(async text => {
+        const params = new URLSearchParams({ client: "gtx", sl: "en", tl: "si", dt: "t", q: text });
+        const response = await fetch(`https://translate.googleapis.com/translate_a/single?${params}`, { signal: AbortSignal.timeout(15000) });
+        if (!response.ok) throw new Error("Translation failed");
+        const data = await response.json();
+        const result = data[0].map(part => part[0] || "").join("");
+        if (!result.trim()) throw new Error("Empty translation");
+        return result;
+      }));
+      question.sinhala = { stem: translated[0], choices: translated.slice(1) };
+      question.machineSinhala = true;
+    } catch {
+      translationErrors.add(id);
+    } finally {
+      translatingQuestions.delete(id);
+      if (getRoute() === "session") render();
+    }
+  }
+
   function availableIds() {
     const source = state.lang === "si" ? questions : koroadQuestions;
     return source.filter(question => question[languages[state.lang][0]]).map(question => question.num);
@@ -673,7 +702,8 @@ function runKDrive() {
           <progress class="progress" value="${count}" max="${total}" aria-label="${t("answered")}"></progress>
           <div class="question-language-bar">
             ${languageChoices("question-language", "questionLanguage", questionLang, question)}
-            ${!question.sinhala ? `<p>${t("sinhalaUnavailable")} ${isMock ? "" : `<button type="button" class="inline-link" data-action="open-sinhala-bank">${t("openSinhalaBank")}</button>`}</p>` : ""}
+            ${!question.sinhala ? `<p role="status">${t(translatingQuestions.has(id) ? "translatingSinhala" : translationErrors.has(id) ? "translationFailed" : "translateSinhalaHint")}</p>` : ""}
+            ${question.machineSinhala && questionLang === "si" ? `<p>${t("machineSinhalaNote")}</p>` : ""}
             ${preferredLanguage === "ko" && !question.korean ? `<p>${t("koreanUnavailable")}</p>` : ""}
           </div>
           <h2 class="question" tabindex="-1" lang="${questionLang}">${escapeHtml(stem)}</h2>
@@ -789,9 +819,13 @@ function runKDrive() {
         render();
         break;
       case "question-language":
-        if (!Object.hasOwn(languages, value) || !bank.get(id)[languages[value][0]]) return;
+        if (!Object.hasOwn(languages, value)) return;
         session.questionLang = value;
         save();
+        if (value === "si" && !bank.get(id).sinhala) {
+          translateSinhala(id);
+          return;
+        }
         render();
         break;
       case "open-sinhala-bank":
