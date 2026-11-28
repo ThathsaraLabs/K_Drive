@@ -5,7 +5,7 @@ const translations = {
   homeTitle: ["Prepare for Korea’s driving licence test.","කොරියානු රියදුරු බලපත්‍ර විභාගයට සූදානම් වෙන්න.","한국 운전면허 학과시험을 준비하세요."],
   homeTitleAccent: ["driving licence","රියදුරු බලපත්‍ර","운전면허"],
   homeIntro: ["Practise the written exam or study with the free Sinhala course.","ලිඛිත විභාගයට පුහුණු වන්න, නැත්නම් නොමිලේ සිංහල පාඨමාලාවෙන් ඉගෙන ගන්න.","학과시험을 연습하거나 무료 싱할라어 강의로 공부하세요."],
-  examPractice: ["Exam Practice Questions","විභාග ප්‍රශ්න පුහුණුව","시험 문제 풀이"],
+  examPractice: ["Exam Practice","විභාග පුහුණුව","시험 연습"],
   questionsUnit: ["questions","ප්‍රශ්න","문제"],
   timedMocks: ["Timed mock exams","කාල සීමා සහිත ආදර්ශ විභාග","시간 제한 모의고사"],
   practiceLanguages: ["English · Korean · Sinhala","ඉංග්‍රීසි · කොරියානු · සිංහල","영어 · 한국어 · 싱할라어"],
