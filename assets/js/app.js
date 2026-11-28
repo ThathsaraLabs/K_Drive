@@ -150,7 +150,7 @@ function runKDrive() {
           ${brand}
           <p class="nav-label">${t("workspace")}</p>
           <nav class="nav" aria-label="${t("workspace")}">
-            ${Object.entries(routes).map(([name, symbol]) => `<a class="nav-link" href="#${name}" ${name === active ? 'aria-current="page"' : ""}>${icon(symbol)}${t(name)}</a>`).join("")}
+            ${Object.entries(routes).map(([name, symbol]) => `<a class="nav-link nav-link-${name}" href="#${name}" ${name === active ? 'aria-current="page"' : ""}><span class="nav-icon">${icon(symbol)}</span><span>${t(name)}</span></a>`).join("")}
           </nav>
           ${developerLink("developer-sidebar")}
         </aside>`}
