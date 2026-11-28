@@ -262,6 +262,14 @@ main{width:min(100%,1390px);margin:auto;padding:29px 34px 23px;min-width:0}
 .course-entry .entry-action span{background:#dceaff;color:#1c49b5}
 .entry-card:hover .entry-action{text-decoration:underline;text-underline-offset:4px}
 .entry-action .icon{width:17px;height:17px}
+.home-options .entry-card{--card-accent:#244fca;background:linear-gradient(135deg,#edf4ff,#dce9ff);border-color:#aac8fb;color:#142e63}
+.home-options .course-entry{--card-accent:#087467;background:linear-gradient(135deg,#edfaf6,#d5eee7);border-color:#9fd1c4;color:#124e45}
+.home-options .entry-card:hover{border-color:var(--card-accent);box-shadow:0 13px 26px #071b3a55}
+.home-options .entry-card .tile,.home-options .entry-action span{background:var(--card-accent);color:#fff}
+.home-options .entry-action{color:var(--card-accent)}
+.home-options .entry-card p{color:#344f79}
+.home-options .course-entry p{color:#285f54}
+.home-options .entry-card .free-label{background:#fff;color:var(--card-accent)}
 .resource-entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:15px;background:#edf4ff;border-color:#bed2f7;box-shadow:0 7px 20px #203d7211}
 .entry-card .resource-tile{background:#dceaff;color:#1c49b5}
 .resource-entry .entry-content{align-self:center}
