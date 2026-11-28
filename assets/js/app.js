@@ -21,6 +21,18 @@ function runKDrive() {
     994: 1310, 995: 392, 996: 1793, 997: 1709, 999: 567, 1000: 1711
   };
   const bank = new Map([...questions, ...koroadQuestions].map(question => [question.num, question]));
+  const openingQuestion = koroadQuestions.find(question => question.image && !question.video);
+  if (openingQuestion?.sourceNum === 681) openingQuestion.sinhala = {
+    stem: "රූපයේ දැක්වෙන අවස්ථාවේ වැරදි ධාවන ක්‍රම දෙක තෝරන්න.",
+    choices: [
+      "කෙළින්ම යාමට අදහස් කරන්නේ නම් කොළ සංඥාව දැල්වෙන විට ඉදිරියට යාම.",
+      "වමට හැරීමට අදහස් කරන්නේ නම් ප්‍රතිවිරුද්ධ දිශාවෙන් එන වාහන ගැන අවධානයෙන් කොළ සංඥාවේදී හැරීම.",
+      "වමට හැරීමට අදහස් කරන්නේ නම් වමට හැරෙන කොළ ඊතල සංඥාව දැල්වෙන විට හැරීම.",
+      "පළමු මංතීරුවෙන් දකුණට හැරීමට අදහස් කරන්නේ නම් නැවතුම් රේඛාවට පෙර මොහොතක් නවතා පසුව සෙමින් හැරීම.",
+      "දකුණට හැරීමට නම් කල්තියා මාර්ගයේ දකුණු කෙළවරට සෙමින් ළඟා වී හැරීම."
+    ],
+    context: ["එක් දිශාවකට මංතීරු දෙකක් ඇති මාර්ගයක හන්දියක්", "රතු රථවාහන සංඥාව", "ආරක්ෂිත සංඥා අවස්ථාවක් නොමැතිව වමට හැරීමට අවසර දෙන ලකුණ", "හන්දියට ඇතුළු වීමට පෙර"]
+  };
   const bankPageSize = 40;
   const languages = { en: ["english", 0], si: ["sinhala", 1], ko: ["korean", 2] };
   const languageNames = { en: "English", si: "සිංහල", ko: "한국어" };
@@ -464,7 +476,9 @@ function runKDrive() {
 
   function availableIds() {
     const source = state.lang === "si" ? questions : koroadQuestions;
-    return source.filter(question => question[languages[state.lang][0]]).map(question => question.num);
+    const ids = source.filter(question => question[languages[state.lang][0]]).map(question => question.num);
+    if (!openingQuestion?.[languages[state.lang][0]]) return ids;
+    return [openingQuestion.num, ...ids.filter(id => id !== openingQuestion.num)];
   }
 
   function displayNumber(id) {
@@ -966,7 +980,9 @@ function runKDrive() {
     if (event.target.id !== "mock-setup") return;
     event.preventDefault();
     const eligible = availableIds().filter(id => !bank.get(id).video && displayNumber(id) <= 1000);
-    startSession("mock", shuffled(eligible).slice(0, 40), mockClass);
+    const first = eligible.find(id => bank.get(id).image);
+    const selected = first === undefined ? shuffled(eligible).slice(0, 40) : [first, ...shuffled(eligible.filter(id => id !== first)).slice(0, 39)];
+    startSession("mock", selected, mockClass);
   });
 
   skip.addEventListener("click", event => {
